@@ -2,16 +2,22 @@ import {randomUUID,createHash} from 'node:crypto';
 import {Exchange,terminal} from './exchanges.mjs';
 import {selection,validateLimits,makePlan,D,usage,DAY,POLICY} from '../trading/policy.mjs';
 import {decide} from '../trading/decision.mjs';
+import {riskConfig,killSwitch,capPlan,kstDay} from './risk.mjs';
 const id=()=>randomUUID().replaceAll('-','');
 export class Controller {
   constructor(store,{env=process.env,exchangeFactory=e=>new Exchange(e,{env}),clock=Date.now,decisionFactory=decide}={}) {this.store=store;this.env=env;this.exchangeFactory=exchangeFactory;this.clock=clock;this.decide=decisionFactory;this.queue=Promise.resolve();}
   serial(fn) {const next=this.queue.then(fn);this.queue=next.catch(()=>{});return next;}
-  serverEnabled(exchange) {return this.env.TRADING_ENABLED==='true'&&(exchange!=='upbit'||this.env.UPBIT_LIVE_ENABLED==='true')&&(exchange!=='bitget'||this.env.BITGET_DEMO==='true'||this.env.BITGET_LIVE_ENABLED==='true');}
+  // V2.07: 킬스위치가 켜져 있으면 어떤 설정보다 우선해 실행을 끕니다(기존 조건은 그대로 모두 유지).
+  halted() {return killSwitch(this.env);}
+  risk() {return riskConfig(this.env);}
+  serverEnabled(exchange) {return !this.halted()&&this.env.TRADING_ENABLED==='true'&&(exchange!=='upbit'||this.env.UPBIT_LIVE_ENABLED==='true')&&(exchange!=='bitget'||this.env.BITGET_DEMO==='true'||this.env.BITGET_LIVE_ENABLED==='true');}
   enabled(exchange) {return this.serverEnabled(exchange)&&this.store.get('automation',exchange)?.on===true;}
   async automation(exchange,on) {
     if(typeof on!=='boolean')throw Error('자동매매 ON/OFF 값이 필요합니다.');
     if(on){
+      if(this.halted())throw Error('킬스위치가 켜져 있습니다: '+this.halted());
       if(!this.serverEnabled(exchange))throw Error('서버의 실주문/데모 실행 설정이 꺼져 있습니다.');
+      if(exchange==='upbit')this.risk();
       this.assertConnection(exchange);
       if(this.activeOrders(exchange).length||this.store.all('campaigns').some(c=>c.exchange===exchange&&c.status!=='STOPPED'))throw Error('기존 종목의 중지 및 미체결 취소를 먼저 확인하세요.');
     }
@@ -69,16 +75,21 @@ export class Controller {
     await this.reconcile(e);
     const candles=await this.candles(e,selected.coin),decision=this.decide(candles,selected.strategy,{now:this.clock(),initial:true});
     const snapshot=await e.snapshot(selected.coin);
-    this.store.put('account',selected.exchange,snapshot);
+    this.store.put('account',selected.exchange,snapshot);this.observeDay(selected.exchange,snapshot);
     if(snapshot.pending.some(o=>o.coin===selected.coin))throw Error('선택 종목에 미체결 주문이 있습니다. 해당 주문을 정리한 후 다시 미리보기 하세요.');
-    const plan=makePlan({...selected,limits,snapshot,meta:snapshot.meta,decision,now:this.clock()});
+    const plan=this.applyRisk(makePlan({...selected,limits,snapshot,meta:snapshot.meta,decision,now:this.clock()}),snapshot.meta);
     const quote={...plan,id:id(),limits,connectionId};this.store.put('quotes',quote.id,quote);return quote;
   }
   readiness(exchange) {
     const prefix=exchange.toUpperCase(),credentialsConfigured=!!this.env[prefix+'_API_KEY']&&!!this.env[prefix+'_API_SECRET']&&(exchange!=='bitget'||!!this.env.BITGET_PASSPHRASE);
     return {credentialsConfigured,accountVerified:false,message:credentialsConfigured?'키 설정됨 · 실계좌 미리보기로 권한·잔고·계좌 모드 검증 필요':'실행 서버에 거래소 API 키 설정 필요'};
   }
-  status(exchange) {return {policy:POLICY,readiness:this.readiness(exchange),worker:this.store.get('runtime','worker'),enabled:this.enabled(exchange),serverEnabled:this.serverEnabled(exchange),automationOn:this.store.get('automation',exchange)?.on===true,demo:exchange==='bitget'&&this.env.BITGET_DEMO==='true',limits:this.store.get('limits',exchange),account:this.store.get('account',exchange),campaigns:this.store.all('campaigns').filter(c=>c.exchange===exchange),orders:this.store.all('orders').filter(o=>o.exchange===exchange).slice(-100),audit:this.store.all('audit').filter(a=>a.exchange===exchange).slice(-30)};}
+  status(exchange) {return {policy:POLICY,readiness:this.readiness(exchange),worker:this.store.get('runtime','worker'),enabled:this.enabled(exchange),serverEnabled:this.serverEnabled(exchange),automationOn:this.store.get('automation',exchange)?.on===true,demo:exchange==='bitget'&&this.env.BITGET_DEMO==='true',limits:this.store.get('limits',exchange),account:this.store.get('account',exchange),campaigns:this.store.all('campaigns').filter(c=>c.exchange===exchange),orders:this.store.all('orders').filter(o=>o.exchange===exchange).slice(-100),audit:this.store.all('audit').filter(a=>a.exchange===exchange).slice(-30),killSwitch:this.halted(),risk:exchange==='upbit'?this.riskStatus(exchange):null};}
+  riskStatus(exchange) {let config;try{config=this.risk();}catch(e){return {error:e.message};}const {haltFile,...rest}=config;return {...rest,day:this.store.get('riskday',exchange),ordersToday:this.ordersToday(exchange)};}
+  applyRisk(plan,meta) {return plan.exchange==='upbit'?capPlan(plan,meta,this.risk()):plan;}
+  ordersToday(exchange) {const today=kstDay(this.clock());return this.store.all('orders').filter(o=>o.exchange===exchange&&o.sentAt&&kstDay(o.sentAt)===today).length;}
+  // 당일 손실 중지 기준: 그날(KST) 처음 조회한 계좌 평가액. 입출금은 구분하지 못하므로 보수적으로 동작합니다.
+  observeDay(exchange,snapshot) {if(exchange!=='upbit')return null;const day=kstDay(this.clock()),prior=this.store.get('riskday',exchange);if(prior?.day===day)return prior;return this.store.put('riskday',exchange,{day,startEquity:snapshot.equity,at:this.clock()});}
   async arm(quoteId) {
     const quote=this.store.get('quotes',quoteId);if(!quote||quote.expires<this.clock()||quote.consumed)throw Error('미리보기가 만료되었거나 이미 실행되었습니다.');
     if(!this.enabled(quote.exchange))throw Error('서버의 실주문/데모 실행 설정이 꺼져 있습니다.');
@@ -118,6 +129,13 @@ export class Controller {
         const snapshot=await e.snapshot(o.coin),limits=this.store.get('limits',e.exchange),used=usage(snapshot);
         if(this.clock()-snapshot.at>15000||snapshot.at>this.clock()+1000)throw Error('주문 직전 계좌·시세 조회가 오래되었습니다.');
         this.store.put('account',e.exchange,snapshot);
+        if(e.exchange==='upbit') {
+          const risk=this.risk(),day=this.observeDay(e.exchange,snapshot),value=D(o.qty).mul(o.price);
+          if(this.ordersToday(e.exchange)>=risk.maxDailyOrders)throw Error('V2.07 하루 주문 횟수 한도('+risk.maxDailyOrders+'회) 도달');
+          if(value.gt(risk.maxOrderKrw))throw Error('V2.07 1회 주문 금액 한도 초과');
+          if(!o.reduceOnly&&value.lt(risk.minOrderKrw))throw Error('V2.07 최소 주문 금액 미만');
+          if(!o.reduceOnly&&D(snapshot.equity).lt(D(day.startEquity).mul(1-risk.dailyLossPct/100))){this.audit('DAILY_LOSS_STOP',{exchange:e.exchange,coin:o.coin,startEquity:day.startEquity,equity:snapshot.equity});throw Error('V2.07 당일 손실 한도('+risk.dailyLossPct+'%) 도달: 신규 매수 중지');}
+        }
         const known=new Set(snapshot.pending.map(p=>p.clientId));
         for(const local of this.activeOrders(e.exchange))if(local.status!=='QUEUED'&&!known.has(local.clientId))throw Error('거래소 미체결·잔고 동기화 대기');
         if(!o.reduceOnly) {
@@ -130,8 +148,8 @@ export class Controller {
           if(e.exchange!=='bitget'&&D(o.qty).gt(position.available))throw Error('매도 가능 수량 부족');
         }
         if(!this.enabled(e.exchange))throw Error('자동매매 OFF: 주문 중지');
-        this.store.put('orders',o.clientId,{...o,status:'SUBMITTING',attempted:true});
-        const ack=await e.place(o.coin,o,o.clientId);this.store.put('orders',o.clientId,{...o,id:ack.orderId?String(ack.orderId):undefined,status:'ACK',attempted:true});
+        this.store.put('orders',o.clientId,{...o,status:'SUBMITTING',attempted:true,sentAt:this.clock()});
+        const ack=await e.place(o.coin,o,o.clientId);this.store.put('orders',o.clientId,{...o,id:ack.orderId?String(ack.orderId):undefined,status:'ACK',attempted:true,sentAt:this.store.get('orders',o.clientId).sentAt});
         this.audit('ORDER_ACCEPTED',{exchange:e.exchange,coin:o.coin,clientId:o.clientId});
       } catch(err) {
         for(const queued of this.activeOrders(e.exchange,o.coin).filter(x=>x.status==='QUEUED'))this.store.put('orders',queued.clientId,{...queued,status:'canceled'});
@@ -160,8 +178,8 @@ export class Controller {
     if(c.completedBar===decision.bar)return;
     await this.reconcile(e,c.coin,true);
     if(decision.kind==='WAIT') {c.lastBar=decision.bar;c.lastDecision=decision;c.status='WAITING';this.store.put('campaigns',key,c);return;}
-    const snapshot=await e.snapshot(c.coin);if(snapshot.pending.some(o=>o.coin===c.coin))throw Error('외부 미체결 주문이 있어 자동 주문을 중지합니다.');
-    const plan=makePlan({...c,limits:this.store.get('limits',c.exchange),snapshot,meta:snapshot.meta,decision,now:this.clock()});
+    const snapshot=await e.snapshot(c.coin);this.observeDay(c.exchange,snapshot);if(snapshot.pending.some(o=>o.coin===c.coin))throw Error('외부 미체결 주문이 있어 자동 주문을 중지합니다.');
+    const plan=this.applyRisk(makePlan({...c,limits:this.store.get('limits',c.exchange),snapshot,meta:snapshot.meta,decision,now:this.clock()}),snapshot.meta);
     // A bounded IOC is retried from confirmed remaining holdings, never treated as guaranteed fill.
     if(!plan.orders.length) {c.initial=false;c.status=D(plan.residual).lt(snapshot.meta.qtyStep)?'COMPLETED':'RESIDUAL';c.lastPlan=plan;c.lastDecision=decision;c.lastBar=decision.bar;if(c.status==='COMPLETED')c.completedBar=decision.bar;this.store.put('campaigns',key,c);return;}
     if(!newDay&&completion&&c.lastPlan?.orders?.length) {

@@ -4,8 +4,11 @@ import {Store} from './store.mjs';
 import {Controller} from './controller.mjs';
 import {sameSecret} from '../api/trading.js';
 import {selection} from '../trading/policy.mjs';
+import {riskConfig,killSwitch} from './risk.mjs';
 const env=process.env;
 if(!env.TRADE_GATEWAY_TOKEN||env.TRADE_GATEWAY_TOKEN.length<32)throw Error('TRADE_GATEWAY_TOKEN must have at least 32 characters');
+// V2.07: invalid risk settings stop the worker before it can trade. This worker is the ONLY Upbit executor (pc-main forces Upbit off).
+const risk=riskConfig(env);console.log('V2.07 risk:',JSON.stringify({maxOrderKrw:risk.maxOrderKrw,maxDailyOrders:risk.maxDailyOrders,dailyLossPct:risk.dailyLossPct,minOrderKrw:risk.minOrderKrw}),'kill switch:',killSwitch(env)||'off');
 const store=new Store(resolve(env.TRADING_DATA_PATH||'server/data/trading.sqlite')),controller=new Controller(store);
 const startedAt=Date.now();let lastTickAt=Date.now();
 store.put('runtime','worker',{startedAt,lastTickAt,intervalMs:15000});

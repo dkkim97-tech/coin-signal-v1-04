@@ -15,10 +15,11 @@ export function signedUpbitRequest(method,path,params,key,nonce=randomUUID()) {
 }
 let nextSlot=0;
 export class UpbitExchange {
-  constructor({fetcher=fetch,env=process.env}={}){this.exchange='upbit';this.fetcher=fetcher;this.env=env;}
+  // spacing: minimum ms between requests (Upbit rate limit). Tests with a local mock may pass 0.
+  constructor({fetcher=fetch,env=process.env,spacing=220}={}){this.exchange='upbit';this.fetcher=fetcher;this.env=env;this.spacing=spacing;}
   symbol(coin){return selection('upbit',coin,1).symbol;}
   async call(path,params={},method='GET',priv=false,attempt=0){
-    const now=Date.now(),slot=Math.max(now,nextSlot);nextSlot=slot+220;
+    const now=Date.now(),slot=Math.max(now,nextSlot);nextSlot=slot+this.spacing;
     if(slot>now)await new Promise(r=>setTimeout(r,slot-now));
     let request={url:'https://api.upbit.com'+path+'?'+query(params),init:{method}};
     if(priv){const key={key:this.env.UPBIT_API_KEY,secret:this.env.UPBIT_API_SECRET};if(!key.key||!key.secret)throw Error('업비트 API 키가 실행 서버에 설정되지 않았습니다.');request=signedUpbitRequest(method,path,params,key);}

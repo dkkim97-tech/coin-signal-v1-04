@@ -20,7 +20,8 @@ export function createPcRuntime({env=process.env,store=new Store(resolve(root,'s
   let lastHeartbeat=clock(),suspended=false,closing=false,timer,origin,ticking=false;
   const controller=new Controller(store,{env,clock,...(exchangeFactory?{exchangeFactory}:{})});
   const baseEnabled=controller.serverEnabled.bind(controller);
-  controller.serverEnabled=e=>!closing&&!suspended&&clock()-lastHeartbeat<60000&&baseEnabled(e);
+  // V2.07: the PC launcher is futures-only. Upbit is executed solely by the fixed-IP worker (server/main.mjs), so one account has one executor.
+  controller.serverEnabled=e=>e!=='upbit'&&!closing&&!suspended&&clock()-lastHeartbeat<60000&&baseEnabled(e);
   function disarm(reason) {
     store.put('automation','bitget',{on:false,at:clock()});
     for(const c of store.all('campaigns').filter(c=>c.exchange==='bitget'&&c.status!=='STOPPED'))store.put('campaigns','bitget:'+c.coin,{...c,status:'STOPPING'});

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>마이웨이 75 · 코인 시그널 앱 V2.01</title>
+  <title>마이웨이 75 · 코인 시그널 앱 V2.07</title>
   <style>:root { color-scheme: dark; --bg:#090c0c; --panel:#111716; --line:#26302e; --text:#eff7f4; --muted:#91a19d; --mint:#72f2bd; --amber:#f2c572; --danger:#ff776f; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:Inter,"Pretendard","Noto Sans KR",system-ui,sans-serif; background:radial-gradient(circle at 75% 0,#143126 0,transparent 33%),var(--bg); color:var(--text); }
@@ -65,12 +65,19 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
 @media(max-width:900px){.strategy-grid{grid-template-columns:1fr}.period-result{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.strategy-form{grid-template-columns:1fr}.strategy-form .wide{grid-column:auto}.period-result{grid-template-columns:1fr}}
 </style>
 <style>.summary-table-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-top:24px}.summary-table-heading .table-title{margin:0}.summary-table-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}.summary-table-heading label{display:grid;gap:6px;color:var(--muted);font-size:12px}.summary-table-heading select{min-width:150px;background:#090d0c;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px}.summary-selectable-row{cursor:pointer;transition:background .15s}.summary-selectable-row:hover{background:#14221e}.summary-selectable-row.is-selected{background:#173126;box-shadow:inset 4px 0 var(--mint)}.summary-selectable-row:focus{outline:2px solid var(--mint);outline-offset:-2px}@media(max-width:620px){.summary-table-heading{align-items:stretch;flex-direction:column}.summary-table-heading select{width:100%}}</style>
+<style>
+.ivp-panel{margin-top:18px;padding:24px}.ivp-panel h2{margin:4px 0 6px}.ivp-panel .ivp-lead{color:var(--muted);margin:0 0 14px;line-height:1.55}
+.ivp-note{color:var(--muted);font-size:13px;line-height:1.55;margin:8px 0}.ivp-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.ivp-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}.ivp-table th,.ivp-table td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ivp-table th:first-child,.ivp-table td:first-child{text-align:left}.ivp-label{font-weight:700;margin:16px 0 6px}
+.ivp-panel details{margin-top:10px}.ivp-panel summary{cursor:pointer;font-weight:700}
+</style>
 </head>
 <body>
   <header>
     <div>
-      <p class="eyebrow">LOCAL STRATEGY LAB · APP V2.01</p>
-      <h1>마이웨이 75 · 코인 시그널 <span style="color:var(--mint)">V2.01</span></h1>
+      <p class="eyebrow">LOCAL STRATEGY LAB · APP V2.07</p>
+      <h1>마이웨이 75 · 코인 시그널 <span style="color:var(--mint)">V2.07</span></h1>
       <p class="subtitle">MACD 1: RSI&gt;30·0선 돌파 · MACD 2: MACD(12,26,9) · MACD 3: MACD(18,39,9) 상태별 100%·50%·50%·0% 보유</p>
     </div>
     <div class="header-actions">
@@ -205,6 +212,12 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
       <div><span>02</span><h3>MACD 0선 상향돌파</h3><p>RSI 조건을 동시에 만족한 일봉 MACD 0선 상향돌파 다음 일봉 시가에 매수합니다.</p></div>
       <div><span>03</span><h3>MACD 0선 하향돌파</h3><p>보유 중 일봉 MACD선이 0 아래로 내려가면 다음 일봉 시가에 전량 매도합니다.</p></div>
       <div><span>04</span><h3>각 종목 독립 40%</h3><p>각 종목에 해당 독립계좌 자산의 최대 40%를 배분하고 수수료 0.05%와 슬리피지 0.08%를 양방향 반영합니다.</p></div>
+    </section>
+    <section id="indicator-validation-v207" class="panel ivp-panel" aria-label="V2.07 보조지표 백테스트 검증">
+      <p class="eyebrow">V2.07 · INDICATOR BACKTEST</p>
+      <h2>보조지표 검증 — 학습/검증 기간 분리 백테스트</h2>
+      <p class="ivp-lead">업비트 공개 일봉으로 MACD 1~5·터틀·패턴 예측을 다시 측정했습니다. 개선안은 학습 구간(2018-05~2023)에서만 고르고, 검증 구간(2024-01~)에서 기준보다 나을 때만 채택했습니다. 채택안(MACD 1·2 V2.07, 터틀 S2 V2.07)은 업비트 거래 관리의 전략 목록에서 고를 수 있습니다. 과거 성과는 미래 수익을 보장하지 않습니다.</p>
+      <div data-ivp-body><p class="ivp-note">검증 결과를 불러오는 중…</p></div>
     </section>
   </main>
   <footer>업비트 실제 데이터 백테스트 결과 · API 키와 실주문 기능은 포함되지 않았습니다.</footer>
@@ -75701,6 +75714,7 @@ function nearestPoint(points, timestamp) {
 <script src="baseline-overview.js?v=3.0"></script>
 <script src="futures-timeframe-simulator.js?v=3.0"></script>
 
-<script type="module" src="/trading/dashboard.mjs?v=2.01"></script>
+<script type="module" src="/trading/dashboard.mjs?v=2.07"></script>
+<script src="/indicator-validation-panel.js?v=2.07"></script>
 </body>
 </html>
