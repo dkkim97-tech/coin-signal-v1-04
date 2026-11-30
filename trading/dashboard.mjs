@@ -59,6 +59,5 @@ $('#tc-arm').onclick=()=>run(async()=>{if(!quote||Date.now()>quote.expires)throw
 $('#tc-stop').onclick=()=>run(async()=>{await command('stop');invalidate();await status();message('선택 종목의 자동매매 중지 및 앱 미체결 취소를 확인했습니다. 보유 포지션은 유지됩니다.');});
 json('/api/trading').then(s=>message(s.message)).catch(e=>message('서버 연결 상태 조회 실패: '+e.message));
 json(new URL('./comparison.json',import.meta.url)).then(data=>{comparison=data;paintComparison();}).catch(()=>{$('#tc-comparison').textContent='과거 비교 자료를 불러오지 못했습니다.';});
-const legacy=document.createElement('p');legacy.className='legacy-data-notice';legacy.textContent='이 아래는 기존 앱의 내장 가격·과거 백테스트 분석 영역입니다. 현재 거래소 주문 조건과 투자 한도는 위 D−5 / 80% 거래 관리에서 적용합니다. 과거 수익률을 업비트·비트겟 실매매 수익률로 해석하지 마세요.';root.insertAdjacentElement('afterend',legacy);
 
 for(const [selector,on] of [['#tc-auto-on',true],['#tc-auto-off',false]])$(selector).onclick=()=>run(async()=>{invalidate();try{await command('automation',{on});await status();message(on?'자동매매 ON. 종목별 실계좌 미리보기 후 시작하세요.':'자동매매 OFF. 이 거래소의 앱 미체결 취소를 확인했습니다. 보유 포지션은 유지됩니다.');}catch(error){try{await status();}catch{}throw error;}});
