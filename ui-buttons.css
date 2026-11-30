@@ -5,13 +5,15 @@
 /* ── 상단 헤더: 우측 상단 정사각형 아이콘 버튼 3개 + 제목 아래 같은 크기 버튼 5개 ── */
 html body > header{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:22px}
 html body > header > div:first-child{padding-right:150px}
-html body > header > .header-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--btn-gap);width:100%;align-items:stretch;justify-items:stretch}
+html body > header > .header-actions{display:grid;grid-template-columns:repeat(var(--hdr-cols,5),minmax(0,1fr));gap:var(--btn-gap);width:100%;align-items:stretch;justify-items:stretch}
 html body > header > .header-actions > .investment-mode-row,
 html body > header > .header-actions > .capture-actions{display:contents}
 
 html body > header .header-actions .investment-mode-badge,
 html body > header .header-actions .investment-mode-link,
 html body > header .header-actions .rate-dashboard-button,
+html body > header .header-actions .back-link,
+html body > header .header-actions .back-button,
 html body > header .header-actions #app-release-notes > summary,
 html body > header .header-actions .rc-launch{
   box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:6px;
@@ -20,37 +22,37 @@ html body > header .header-actions .rc-launch{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-shadow:none;grid-column:auto}
 html body > header .header-actions .investment-mode-badge{order:1;cursor:default;border-style:dashed}
 html body > header .header-actions .investment-mode-link{order:2}
-html body > header .header-actions .rate-dashboard-button{order:3}
+html body > header .header-actions .rate-dashboard-button,html body > header .header-actions .back-link,html body > header .header-actions .back-button{order:3;text-decoration:none}
 html body > header .header-actions #app-release-notes{order:4}
 html body > header .header-actions .rc-launch{order:5}
 
 /* 정사각형 아이콘 버튼: 글자는 화면에서 숨기고(상태 문구는 title·aria-label로) 아이콘만 표시 */
 html body > header .header-actions .icon-square,
-html body > header .header-actions .update-button,
-html body > header .header-actions .copy-button,
-html body > header .header-actions .pdf-button{
-  position:absolute;top:58px;box-sizing:border-box;display:block!important;width:38px!important;min-width:0!important;height:38px;margin:0!important;padding:0!important;
+html body > header .header-actions [data-icon="refresh"],
+html body > header .header-actions [data-icon="copy"],
+html body > header .header-actions [data-icon="pdf"]{
+  position:absolute;top:var(--hdr-icon-top,58px);box-sizing:border-box;display:block!important;width:38px!important;min-width:0!important;height:38px;margin:0!important;padding:0!important;
   border-radius:9px!important;font-size:0!important;line-height:0;color:transparent!important;overflow:hidden;white-space:nowrap;cursor:pointer;grid-column:auto}
-html body > header .header-actions .update-button{right:88px}
-html body > header .header-actions .copy-button{right:44px}
-html body > header .header-actions .pdf-button{right:0}
-html body > header .header-actions .update-button::before,
-html body > header .header-actions .copy-button::before,
-html body > header .header-actions .pdf-button::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-html body > header .header-actions .update-button::before{background:#052016;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E")}
-html body > header .header-actions .copy-button::before{background:var(--mint);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E")}
-html body > header .header-actions .pdf-button::before{background:var(--amber);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h8l5 5v6h-2V8h-4V4H7v9H5V3a1 1 0 0 1 1-1z' fill='black'/%3E%3Ctext x='12' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='8.5' font-weight='900' fill='black'%3EPDF%3C/text%3E%3C/svg%3E")}
-html body > header .header-actions .copy-button:hover::before{background:#052016}
-html body > header .header-actions .pdf-button:hover::before{background:#241b03}
+html body > header .header-actions [data-icon="refresh"]{right:88px}
+html body > header .header-actions [data-icon="copy"]{right:44px}
+html body > header .header-actions [data-icon="pdf"]{right:0}
+html body > header .header-actions [data-icon="refresh"]::before,
+html body > header .header-actions [data-icon="copy"]::before,
+html body > header .header-actions [data-icon="pdf"]::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html body > header .header-actions [data-icon="refresh"]::before{background:#052016;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E")}
+html body > header .header-actions [data-icon="copy"]::before{background:var(--mint);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E")}
+html body > header .header-actions [data-icon="pdf"]::before{background:var(--amber);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h8l5 5v6h-2V8h-4V4H7v9H5V3a1 1 0 0 1 1-1z' fill='black'/%3E%3Ctext x='12' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='8.5' font-weight='900' fill='black'%3EPDF%3C/text%3E%3C/svg%3E")}
+html body > header .header-actions [data-icon="copy"]:hover::before{background:#052016}
+html body > header .header-actions [data-icon="pdf"]:hover::before{background:#241b03}
 /* 진행 상태 표시 유지: 진행 중은 회전·흐림, 완료는 초록 테두리, 제한·실패는 빨강 */
 @keyframes hdr-spin{to{transform:rotate(360deg)}}
-html body > header .header-actions .update-button[data-state="busy"]::before{animation:hdr-spin 1s linear infinite}
-html body > header .header-actions .copy-button[data-state="busy"],
-html body > header .header-actions .pdf-button[data-state="busy"]{opacity:.6}
+html body > header .header-actions [data-icon="refresh"][data-state="busy"]::before{animation:hdr-spin 1s linear infinite}
+html body > header .header-actions [data-icon="copy"][data-state="busy"],
+html body > header .header-actions [data-icon="pdf"][data-state="busy"]{opacity:.6}
 html body > header .header-actions .icon-square[data-state="done"]{box-shadow:0 0 0 2px #72f2bd}
 html body > header .header-actions .icon-square[data-state="error"]{box-shadow:0 0 0 2px #ff7a70}
-html body > header .header-actions .update-button[data-state="done"]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")}
-html body > header .header-actions .update-button.is-error::before{background:#260706}
+html body > header .header-actions [data-icon="refresh"][data-state="done"]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")}
+html body > header .header-actions [data-icon="refresh"].is-error::before{background:#260706}
 
 /* 업데이트 내역: 요약은 같은 크기 버튼, 내용은 버튼 아래로 펼쳐지는 패널 */
 html body > header .header-actions #app-release-notes{position:relative;min-width:0;max-width:none!important;padding:0!important;border:0!important;background:none!important}
@@ -62,6 +64,7 @@ html body > header .header-actions .app-notes-body{position:absolute;z-index:60;
 
 /* 버튼이 아닌 안내 문구: 버튼 줄 아래 보조 텍스트 */
 html body > header .header-actions .update-status,
+html body > header .header-actions .hdr-note,
 html body > header .header-actions .status{order:20;grid-column:1/-1;justify-self:start;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font-size:12px;font-weight:500;line-height:1.5;text-align:left}
 html body > header .header-actions .update-status{margin-top:2px}
 html body > header .header-actions .status span{width:6px;height:6px;margin-right:6px;vertical-align:middle}
@@ -70,20 +73,36 @@ html body > header .header-actions .status span{width:6px;height:6px;margin-righ
 @media(max-width:760px){
   html body > header{padding-top:62px!important}
   html body > header > div:first-child{padding-right:0}
-  html body > header .header-actions .update-button,
-  html body > header .header-actions .copy-button,
-  html body > header .header-actions .pdf-button{top:14px;width:36px!important;height:36px}
-  html body > header .header-actions .update-button{right:84px}
-  html body > header .header-actions .copy-button{right:42px}
+  html body > header .header-actions [data-icon="refresh"],
+  html body > header .header-actions [data-icon="copy"],
+  html body > header .header-actions [data-icon="pdf"]{top:14px;width:36px!important;height:36px}
+  html body > header .header-actions [data-icon="refresh"]{right:84px}
+  html body > header .header-actions [data-icon="copy"]{right:42px}
   html body > header > .header-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   html body > header .header-actions .investment-mode-badge,
   html body > header .header-actions .investment-mode-link,
   html body > header .header-actions .rate-dashboard-button,
+  html body > header .header-actions .back-link,
+  html body > header .header-actions .back-button,
   html body > header .header-actions #app-release-notes > summary,
   html body > header .header-actions .rc-launch{font-size:12px!important;padding:0 6px!important;gap:4px}
   html body > header .header-actions .app-notes-body{left:auto;right:0;width:calc(200% + 8px)}
 }
 @media print{html body > header .header-actions .investment-mode-row,html body > header .header-actions #app-release-notes,html body > header .header-actions .rc-launch{display:none!important}}
+
+/* 코인별 페이지의 '전체 백테스트 결과 보기' 링크도 같은 버튼 모양 */
+html body > header .header-actions .back-link{border:1px solid #6eb8ff;background:#0d1720;color:#9ed0ff;font-weight:800}
+html body > header .header-actions .back-link:hover{background:#6eb8ff;color:#06131f}
+/* 새로고침 아이콘 기본 모양(코인별 페이지의 '최신 자료 다운로드 및 차트 갱신' 포함) */
+html body > header .header-actions [data-icon="refresh"]{background:var(--mint)!important;border:0!important}
+/* 코인별 페이지 현재가 상자: 우측 상단 아이콘 아래 정보 카드(버튼 아님) */
+html body > header:has(.price-box) > div:first-child{padding-right:270px}
+html body > header .header-actions .price-box{position:absolute;top:calc(var(--hdr-icon-top,58px) + 48px);right:0;margin:0}
+html body > .data-update-row[hidden],html body main > .data-update-row[hidden]{display:none!important}
+@media(max-width:760px){
+  html body > header:has(.price-box) > div:first-child{padding-right:0}
+  html body > header .header-actions .price-box{position:static;order:0;grid-column:1/-1;min-width:0;width:100%}
+}
 
 /* ── 다른 화면의 버튼 묶음: 같은 크기, 한 줄 글자, 좁으면 균일 격자 ── */
 html body .strategy-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--btn-gap)}

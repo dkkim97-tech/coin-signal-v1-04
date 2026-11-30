@@ -8,6 +8,8 @@
 </style>
   <style>.issue-scope,.market-scope{display:inline-block;border:1px solid var(--mint);border-radius:999px;padding:4px 8px;color:var(--mint);font-size:11px;font-weight:800;white-space:nowrap}.market-scope{border-color:var(--amber);color:var(--amber)}.empty-issues{text-align:center;color:var(--muted);padding:28px 12px}.coin-issue-panel td:nth-child(4),.market-issue-panel td:nth-child(4){min-width:360px}.header-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px}.pdf-button{border:1px solid var(--amber);background:#17140b;color:var(--amber);padding:10px 14px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.pdf-button:hover{background:var(--amber);color:#241b03}.pdf-button:disabled{opacity:.6;cursor:wait}@media print{.pdf-button,.back-button{display:none!important}}</style>
   <style>.capture-actions{display:flex;gap:8px;flex-wrap:wrap}.copy-button{border:1px solid var(--mint);background:#0c1a15;color:var(--mint);padding:10px 14px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.copy-button:hover{background:var(--mint);color:#052016}@media print{.copy-button{display:none!important}}</style>
+<link rel="stylesheet" href="/ui-buttons.css?v=2.08.4">
+<style>:root{--hdr-icon-top:36px}</style>
 </head>
 <body>
   <header>
@@ -392,7 +394,8 @@ function formatDate(timestamp){return new Date(timestamp).toLocaleDateString("ko
 function formatKrw(value){return `₩${new Intl.NumberFormat("ko-KR",{maximumFractionDigits:value<100?2:0}).format(value)}`;}
 function formatRatio(value){return `${value>=10?value.toFixed(1):value.toFixed(2)}×`;}
 </script>
-  <script src="investment-mode-switch.js?v=1.4"></script>
-<script type="module" src="/trading/dashboard.mjs?v=2.0"></script>
+  <script src="investment-mode-switch.js?v=2.08.2"></script>
+  <script src="/header-icon-buttons.js?v=2.08.4"></script>
+<script type="module" src="/trading/dashboard.mjs?v=2.08.2"></script>
 </body>
 </html>
