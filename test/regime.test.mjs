@@ -96,7 +96,7 @@ test('국면 배지와 기존 터틀·MACD 신호를 함께 표시(주문 없음
 
 test('V2.08 버전 표기와 국면 패널이 화면에 연결됨', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /코인 시그널 앱 V2\.08<\/title>/); assert.match(html, /id="market-regime"/); assert.match(html, /\/regime\/regime-panel\.mjs\?v=2\.08/);
+  assert.match(html, /코인 시그널 앱 V2\.08\.1<\/title>/); assert.match(html, /id="market-regime"/); assert.match(html, /\/regime\/regime-panel\.mjs\?v=2\.08/);
   assert.match(readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim(), /^2\.08\.\d+$/);
   const panel = readFileSync(new URL('../regime/regime-panel.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(panel, /\/api\/trading|\.place\(|UPBIT_API|\/v1\/orders/);

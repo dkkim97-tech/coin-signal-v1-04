@@ -7,6 +7,7 @@
 - '전체 수치' 표가 상단 '수익률 표시 연도 기간'(시작 연도~종료 연도)을 따라 기간·거래·수익률·BTC 대비·MDD·승률·PF를 다시 계산 (`summary-period.js`, `test/summary-period.test.mjs`). 늦게 시작한 코인은 실제 사용 구간 표시
 - 일봉 조회 안정화: `/api/candles`가 업비트 429(호출 제한)면 짧게 쉬고 재시도, 국면 패널도 조회 실패 시 재시도
 - 버전 `VERSION` 2.08.1
+- 앱 표기 V2.08.1 통일(메인 현물·선물, 코인별 분석 12개, 반감기 창, `COIN_SIGNAL_VERSION`)과 업데이트 내역에 V2.08.1 항목 추가 (2026-12-01 재배포)
 
 ## 2.08.0 — 2026-11-30 (브랜치 v2.08-regime, 라이브 미반영)
 - 시장 국면 판정 추가: `regime/regime.mjs`의 순수 함수 `calcRegime(ohlc[])` → `{ score, regime, direction, confirmed, checks[], warnings[], asOf }`
