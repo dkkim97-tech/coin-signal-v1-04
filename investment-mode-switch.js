@@ -70,7 +70,7 @@ if (window.__HALVING_DATA__) {
   function updateLabels(){
     document.title=/V\d+\.\d+(?:\.\d+)?/i.test(document.title)?document.title.replace(/V\d+\.\d+(?:\.\d+)?/ig,'V'+version):document.title+' · 앱 V'+version;
     const header=document.querySelector('header');
-    if(header){const walker=document.createTreeWalker(header,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))if(/V2\.0[1-8](?:\.\d+)?\b/i.test(node.nodeValue))node.nodeValue=node.nodeValue.replace(/V2\.0[1-8](?:\.\d+)?\b/ig,'V'+version);}
+    if(header){const walker=document.createTreeWalker(header,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))if(!(node.parentElement&&node.parentElement.closest('#app-release-notes'))&&/V2\.0[18](?:\.\d+)?\b/i.test(node.nodeValue))node.nodeValue=node.nodeValue.replace(/V2\.0[18](?:\.\d+)?\b/ig,'V'+version);}
     document.querySelectorAll('.tc-kicker').forEach(el=>{el.textContent='COIN SIGNAL · V'+version;});
     if(!header||document.getElementById('app-release-notes'))return;
     const notes=document.createElement('details');notes.id='app-release-notes';notes.style.cssText='border:1px solid #3b6858;border-radius:9px;padding:10px 14px;color:#d9eee4;background:#10251d;font-size:12px;line-height:1.7;max-width:560px';
