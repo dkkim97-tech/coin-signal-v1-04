@@ -11,7 +11,12 @@ const cls = (r) => r.regime === REGIME.NODATA ? 'nodata' : !r.confirmed ? 'pendi
 const bandCls = (x) => x.regime === REGIME.TREND ? 'trend' : x.regime === REGIME.TRANSITION ? 'transition' : x.regime === REGIME.RANGE ? 'range' : 'nodata';
 async function loadCoin(coin) {
   try {
-    const r = await fetch(`/api/candles?market=KRW-${coin}&timeframe=day&count=400&pending=1`, { cache: 'no-store' });
+    let r;
+    for (let attempt = 0; attempt < 4; attempt++) { // 업비트 공개 API 초당 호출 제한(429) 대비: 잠시 쉬고 다시 시도
+      if (attempt) await new Promise((ok) => setTimeout(ok, 800 * attempt));
+      r = await fetch(`/api/candles?market=KRW-${coin}&timeframe=day&count=400&pending=1`, { cache: 'no-store' });
+      if (r.ok) break;
+    }
     if (!r.ok) throw Error('HTTP ' + r.status);
     const j = await r.json(); if (!Array.isArray(j.candles) || !j.candles.length) throw Error('빈 응답');
     return { candles: j.candles, pending: j.pending || null, source: '업비트 최신 일봉(서버 경유)' };
