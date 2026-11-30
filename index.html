@@ -92,7 +92,9 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
 .rg-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}.rg-guide{margin:8px 0 0;font-size:13px;line-height:1.55;padding:8px 10px;border-radius:8px;background:rgba(139,92,246,.12)}
 .rg-status{font-size:12px;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="/ui-buttons.css?v=2.08.2">
+<link rel="stylesheet" href="/ui-buttons.css?v=2.08.3">
+<script src="/summary-period.js?v=2.08.3"></script>
+<style>.period-late-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#2a2410;color:var(--amber);font-size:10px;font-weight:800;vertical-align:middle}</style>
 </head>
 <body>
   <header>
@@ -75424,15 +75426,20 @@ async function renderUpbitSummary(result) {
     if ([...marketSelect.options].some((option) => option.value === selectedMarket)) marketSelect.value = selectedMarket;
     if ([...strategySelect.options].some((option) => option.value === selectedStrategy)) strategySelect.value = selectedStrategy;
     const renderRows = () => {
-      const rows = summaryFilter.value === "ALL" ? result.summaries : result.summaries.filter((row) => row.market === summaryFilter.value);
-      body.innerHTML = rows.map((row) => { const bitcoinReturn = bitcoinReturns.get(row.strategy), relativeReturn = Number.isFinite(bitcoinReturn) ? row.totalReturn - bitcoinReturn : null; return `<tr class="summary-selectable-row${row.market === marketSelect.value && row.strategy === strategySelect.value ? " is-selected" : ""}" data-market="${row.market}" data-strategy="${row.strategy}" tabindex="0" role="button" aria-label="${row.market.replace("KRW-", "")} 자산곡선 보기">
+      const period = window.CoinSignalSummaryPeriod ? window.CoinSignalSummaryPeriod.periodSummaryRows(result, returnFromYearSelect.value, returnToYearSelect.value) : { range: null, rows: result.summaries.map((row) => ({ ...row, periodFrom: row.from.slice(0, 10), periodTo: row.to.slice(0, 10) })) };
+      const periodBitcoinReturns = new Map(period.rows.filter((row) => row.market === "KRW-BTC" && !row.noData).map((row) => [row.strategy, row.totalReturn]));
+      const rows = summaryFilter.value === "ALL" ? period.rows : period.rows.filter((row) => row.market === summaryFilter.value);
+      body.dataset.periodFrom = period.range ? String(period.range.fromYear) : "ALL"; body.dataset.periodTo = period.range ? String(period.range.toYear) : "ALL";
+      body.innerHTML = rows.map((row) => { if (row.noData) return `<tr class="summary-selectable-row${row.market === marketSelect.value && row.strategy === strategySelect.value ? " is-selected" : ""}" data-market="${row.market}" data-strategy="${row.strategy}" tabindex="0" role="button" aria-label="${row.market.replace("KRW-", "")} 자산곡선 보기"><td><strong>${row.market.replace("KRW-", "")}</strong></td><td>${row.strategy}</td><td colspan="7" style="color:var(--muted)">선택 기간(${period.range.fromYear}~${period.range.toYear}년)에 자료 없음 · 데이터 시작 ${row.from.slice(0, 10)}</td></tr>`; const bitcoinReturn = periodBitcoinReturns.get(row.strategy), relativeReturn = Number.isFinite(bitcoinReturn) ? row.totalReturn - bitcoinReturn : null; return `<tr class="summary-selectable-row${row.market === marketSelect.value && row.strategy === strategySelect.value ? " is-selected" : ""}" data-market="${row.market}" data-strategy="${row.strategy}" tabindex="0" role="button" aria-label="${row.market.replace("KRW-", "")} 자산곡선 보기">
         <td><strong>${row.market.replace("KRW-", "")}</strong></td><td>${row.strategy}${row.tradingHalted ? '<span class="liquidation-badge">청산</span>' : ""}</td>
-        <td>${row.from.slice(0, 10)} ~ ${row.to.slice(0, 10)}</td><td>${row.completedTrades}회</td>
+        <td${row.lateStart ? ' title="데이터가 선택 기간 시작보다 늦게 시작해 실제 사용 구간을 표시합니다"' : ""}>${row.periodFrom} ~ ${row.periodTo}${row.lateStart ? ' <span class="period-late-badge">자료 시작</span>' : ""}</td><td>${row.completedTrades}회</td>
         <td style="color:${row.totalReturn >= 0 ? "var(--mint)" : "var(--danger)"}">${percent(row.totalReturn)}</td>
         <td style="color:${relativeReturn == null || relativeReturn === 0 ? "var(--muted)" : relativeReturn > 0 ? "var(--mint)" : "var(--danger)"}">${relativeReturn == null ? "–" : `${relativeReturn > 0 ? "+" : ""}${percent(relativeReturn)}`}</td>
         <td>${percent(-row.maxDrawdown)}</td><td>${percent(row.winRate)}</td><td>${row.profitFactor == null ? "∞" : number(row.profitFactor)}</td>
       </tr>`; }).join("");
     };
+    returnFromYearSelect.__summaryRender = renderRows; returnToYearSelect.__summaryRender = renderRows; returnPeriodReset.__summaryRender = renderRows;
+    if (!returnFromYearSelect.__summaryBound) { returnFromYearSelect.__summaryBound = true; returnFromYearSelect.addEventListener("change", () => returnFromYearSelect.__summaryRender?.()); returnToYearSelect.addEventListener("change", () => returnToYearSelect.__summaryRender?.()); returnPeriodReset.addEventListener("click", () => returnPeriodReset.__summaryRender?.()); }
     const update = () => { drawActualDetail(result, marketSelect.value, strategySelect.value); renderRows(); };
     const selectRow = (row) => {
       if (!row) return;
