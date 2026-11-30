@@ -40,6 +40,11 @@ export default async function handler(request, response) {
 
     const candles = [...rows.values()].filter((candle) => candle.timestamp + config.milliseconds <= Date.now() && candle.open > 0 && candle.high > 0 && candle.low > 0 && candle.close > 0).sort((a, b) => a.timestamp - b.timestamp).slice(-requestedCount);
     response.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+    // V2.08: pending=1이면 진행 중인 봉을 따로 돌려줍니다(계산에는 쓰지 않고 '미확정' 표시용). 기본 응답은 그대로입니다.
+    if (request.query.pending === "1") {
+      const open = [...rows.values()].filter((candle) => candle.timestamp + config.milliseconds > Date.now() && candle.close > 0).sort((a, b) => a.timestamp - b.timestamp).at(-1) || null;
+      return response.status(200).json({ market, timeframe, requestedCount, candles, pending: open ? { ...open, complete: false } : null });
+    }
     return response.status(200).json({ market, timeframe, requestedCount, candles });
   } catch (error) {
     return response.status(502).json({ error: `Upbit 시세 연결 실패: ${String(error?.message || error)}` });

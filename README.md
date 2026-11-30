@@ -1,3 +1,5 @@
+V2.08: 시장 국면 판정(추세장·전환 구간·박스권) 추가. [설명](docs/regime-v208.md) · [BTC 3년 점검](docs/regime-btc-3y.md) · [CHANGELOG](CHANGELOG.md)
+
 V2.07: 업비트 서버 실행기(server/main.mjs)에 검증 채택 전략(MACD 1·2 V2.07, 터틀 S2 V2.07 = 전략 21·22·23)과 리스크 한도·킬스위치를 추가했습니다. [실행기 설명](docs/upbit-v207-server.md) · [백테스트 결과](docs/backtest-v207.md)
 
 V2.2: MACD 6 삭제. 현재 지원 전략은 선물 MACD 1~5, 현물 MACD 1~3입니다.

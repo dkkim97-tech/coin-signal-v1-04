@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>마이웨이 75 · 코인 시그널 앱 V2.07</title>
+  <title>마이웨이 75 · 코인 시그널 앱 V2.08</title>
   <style>:root { color-scheme: dark; --bg:#090c0c; --panel:#111716; --line:#26302e; --text:#eff7f4; --muted:#91a19d; --mint:#72f2bd; --amber:#f2c572; --danger:#ff776f; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:Inter,"Pretendard","Noto Sans KR",system-ui,sans-serif; background:radial-gradient(circle at 75% 0,#143126 0,transparent 33%),var(--bg); color:var(--text); }
@@ -72,12 +72,32 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
 .ivp-table th:first-child,.ivp-table td:first-child{text-align:left}.ivp-label{font-weight:700;margin:16px 0 6px}
 .ivp-panel details{margin-top:10px}.ivp-panel summary{cursor:pointer;font-weight:700}
 </style>
+<style>
+.regime-panel{margin-top:18px;padding:24px}.regime-panel h2{margin:4px 0 6px}.rg-lead{color:var(--muted);margin:0 0 10px;line-height:1.55}
+.rg-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 14px}.rg-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rg-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.rg-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rg-head strong{font-size:16px;margin-right:8px}.rg-price{color:var(--muted);font-size:13px;white-space:nowrap}
+.rg-badge{border:0;border-radius:999px;padding:5px 11px;font-weight:800;font-size:12px;color:#fff;cursor:pointer;white-space:nowrap}
+.rg-trend,.rg-band .rg-trend,.rg-legend .rg-trend{background:#2f6fed}.rg-transition,.rg-band .rg-transition,.rg-legend .rg-transition{background:#8b5cf6}.rg-range,.rg-band .rg-range,.rg-legend .rg-range{background:#f08a24}
+.rg-nodata,.rg-band .rg-nodata,.rg-legend .rg-nodata{background:#64748b}.rg-badge.rg-pending{background:transparent;color:#c4b5fd;border:1.5px dashed #8b5cf6}
+.rg-combo{margin:8px 0 4px;font-weight:700;font-size:14px}.rg-combo small{font-weight:500;color:var(--muted)}
+.rg-spark{display:block;width:100%;height:64px;color:var(--mint);margin-top:4px}
+.rg-band{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;height:12px;margin-top:2px;border-radius:3px;overflow:hidden}.rg-band i{display:block}.rg-band i.rg-unconf{opacity:.45}
+.rg-band-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+.rg-asof,.rg-src{font-size:12px;color:var(--muted);margin:6px 0 0}.rg-src{opacity:.75}.rg-open{color:#fbbf24}
+.rg-detail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.rg-checks,.rg-warn{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rg-checks li{display:flex;gap:8px;font-size:13px}.rg-checks b{width:16px;flex:none}.rg-checks .ok b{color:#34d399}.rg-checks .no b{color:#f87171}.rg-checks small,.rg-warn small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.rg-warn{margin-top:8px}.rg-warn li{font-size:13px}.rg-warn b{font-size:11px;background:#b45309;color:#fff;border-radius:4px;padding:1px 5px;margin-right:4px}.rg-warn li.ref b{background:#475569}
+.rg-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}.rg-guide{margin:8px 0 0;font-size:13px;line-height:1.55;padding:8px 10px;border-radius:8px;background:rgba(139,92,246,.12)}
+.rg-status{font-size:12px;color:var(--muted)}
+</style>
 </head>
 <body>
   <header>
     <div>
-      <p class="eyebrow">LOCAL STRATEGY LAB · APP V2.07</p>
-      <h1>마이웨이 75 · 코인 시그널 <span style="color:var(--mint)">V2.07</span></h1>
+      <p class="eyebrow">LOCAL STRATEGY LAB · APP V2.08</p>
+      <h1>마이웨이 75 · 코인 시그널 <span style="color:var(--mint)">V2.08</span></h1>
       <p class="subtitle">MACD 1: RSI&gt;30·0선 돌파 · MACD 2: MACD(12,26,9) · MACD 3: MACD(18,39,9) 상태별 100%·50%·50%·0% 보유</p>
     </div>
     <div class="header-actions">
@@ -107,6 +127,13 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
       </div>
     </section>
 
+    <section id="market-regime" class="panel regime-panel" aria-label="시장 국면 판정">
+      <p class="eyebrow">V2.08 · MARKET REGIME</p>
+      <h2>시장 국면 판정 — 추세장 · 전환 구간 · 박스권</h2>
+      <p class="rg-lead">확정 일봉 종가로 ADX·EMA 정렬·일목 구름·볼린저 폭·MACD 0선 교차 5개 항목을 점수(0~5)로 매깁니다. 4~5점 추세장, 2~3점 전환 구간, 0~1점 박스권이며 같은 국면이 2일 연속일 때만 바꿉니다. 배지를 누르면 항목별 값이 보입니다. 참고용 판정이며 주문과 연결되지 않습니다.</p>
+      <div class="rg-legend"><span><i class="rg-trend"></i>추세장</span><span><i class="rg-transition"></i>전환 구간</span><span><i class="rg-range"></i>박스권</span><span><i class="rg-nodata"></i>데이터 부족</span><span>흐린 칸·점선 배지 = 미확정</span><span class="rg-status" data-regime-status>국면 계산 준비 중…</span></div>
+      <div class="rg-grid" data-regime-grid></div>
+    </section>
     <section class="table-card live-results">
       <div class="chart-heading">
         <div><p class="eyebrow">UPBIT KRW HISTORICAL DATA</p><h2>MACD 1·MACD 2·MACD 3 — 12종목 전략 자산 비교 결과</h2></div>
@@ -75708,7 +75735,7 @@ function nearestPoint(points, timestamp) {
   <script src="macd5-latest-extension.js?v=1.0"></script>
   <script src="macd2-chart-overlay.js?v=3.0"></script>
   <script src="strategy-period-lab.js"></script>
-  <script src="investment-mode-switch.js?v=1.4"></script>
+  <script src="investment-mode-switch.js?v=2.08"></script>
   <script src="baseline-core.js?v=3.0"></script>
 <script src="baseline-data.js?v=3.0"></script>
 <script src="baseline-overview.js?v=3.0"></script>
@@ -75716,5 +75743,6 @@ function nearestPoint(points, timestamp) {
 
 <script type="module" src="/trading/dashboard.mjs?v=2.07"></script>
 <script src="/indicator-validation-panel.js?v=2.07"></script>
+<script type="module" src="/regime/regime-panel.mjs?v=2.08"></script>
 </body>
 </html>
