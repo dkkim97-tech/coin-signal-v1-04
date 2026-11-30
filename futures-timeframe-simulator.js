@@ -371,7 +371,7 @@
   function installRecommendation() {
     const button=document.createElement('button');
     button.type='button';button.textContent='12코인 비용 반영 추천 비교';button.className='rc-launch';
-    (document.querySelector('header') || section).appendChild(button);
+    (document.querySelector('header .header-actions') || document.querySelector('header') || section).appendChild(button);
     const style=document.createElement('style');style.textContent=`
       .rc-launch{padding:12px 18px;border:1px solid #72f2bd;border-radius:10px;background:#133e32;color:#e4fff2;font-weight:800;cursor:pointer;margin-bottom:16px}
       #coin-recommendation{width:min(1040px,94vw);max-height:88vh;box-sizing:border-box;background:#101e1b;color:#e5f6ef;border:1px solid #467565;border-radius:16px;padding:24px;font:15px/1.65 system-ui;overflow:auto}

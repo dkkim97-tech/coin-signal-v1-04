@@ -1,0 +1,66 @@
+/* V2.08.1 · 버튼 정렬 원칙: 같은 그룹의 버튼은 같은 너비·높이, 글자는 한 줄, 좁으면 같은 크기로 균일 격자에 넘어감.
+   버튼이 아닌 안내 문구(내장 자료 기준, 실행 상태 안내)는 버튼 줄 아래 보조 텍스트로 둔다. 기능·동작은 바꾸지 않는다. */
+:root{--btn-h:44px;--btn-gap:10px}
+
+/* ── 상단 헤더: 제목 아래에 액션 버튼 줄 ── */
+html body > header{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:22px}
+html body > header > .header-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--btn-gap);width:100%;align-items:stretch;justify-items:stretch}
+html body > header > .header-actions > .investment-mode-row,
+html body > header > .header-actions > .capture-actions{display:contents}
+
+html body > header .header-actions .investment-mode-badge,
+html body > header .header-actions .investment-mode-link,
+html body > header .header-actions .update-button,
+html body > header .header-actions .copy-button,
+html body > header .header-actions .pdf-button,
+html body > header .header-actions .rate-dashboard-button,
+html body > header .header-actions #app-release-notes > summary,
+html body > header .header-actions .rc-launch{
+  box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:6px;
+  width:100%!important;min-width:0!important;height:var(--btn-h);min-height:var(--btn-h);margin:0!important;
+  padding:0 12px!important;border-radius:10px!important;font-size:13px!important;font-weight:850;line-height:1;letter-spacing:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-shadow:none;grid-column:auto}
+html body > header .header-actions .investment-mode-badge{order:1;cursor:default;border-style:dashed}
+html body > header .header-actions .investment-mode-link{order:2}
+html body > header .header-actions .update-button{order:3}
+html body > header .header-actions .copy-button{order:4}
+html body > header .header-actions .pdf-button{order:5}
+html body > header .header-actions .rate-dashboard-button{order:6}
+html body > header .header-actions #app-release-notes{order:7}
+html body > header .header-actions .rc-launch{order:8}
+
+/* 업데이트 내역: 요약은 같은 크기 버튼, 내용은 버튼 아래로 펼쳐지는 패널 */
+html body > header .header-actions #app-release-notes{position:relative;min-width:0;max-width:none!important;padding:0!important;border:0!important;background:none!important}
+html body > header .header-actions #app-release-notes > summary{list-style:none;cursor:pointer;border:1px solid #3b6858;background:#10251d;color:#d9eee4}
+html body > header .header-actions #app-release-notes > summary::-webkit-details-marker{display:none}
+html body > header .header-actions #app-release-notes > summary::before{content:"▸";display:inline-block;transition:transform .15s}
+html body > header .header-actions #app-release-notes[open] > summary::before{transform:rotate(90deg)}
+html body > header .header-actions .app-notes-body{position:absolute;z-index:60;top:calc(100% + 6px);right:0;width:min(560px,92vw);box-sizing:border-box;max-height:70vh;overflow:auto;padding:10px 14px;border:1px solid #3b6858;border-radius:10px;background:#10251d;color:#d9eee4;font-size:12px;line-height:1.7;text-align:left;white-space:normal;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+
+/* 버튼이 아닌 안내 문구: 버튼 줄 아래 보조 텍스트 */
+html body > header .header-actions .update-status,
+html body > header .header-actions .status{order:20;grid-column:1/-1;justify-self:start;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font-size:12px;font-weight:500;line-height:1.5;text-align:left}
+html body > header .header-actions .update-status{margin-top:2px}
+html body > header .header-actions .status span{width:6px;height:6px;margin-right:6px;vertical-align:middle}
+
+@media(max-width:760px){
+  html body > header > .header-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html body > header .header-actions .investment-mode-badge,
+  html body > header .header-actions .investment-mode-link,
+  html body > header .header-actions .update-button,
+  html body > header .header-actions .copy-button,
+  html body > header .header-actions .pdf-button,
+  html body > header .header-actions .rate-dashboard-button,
+  html body > header .header-actions #app-release-notes > summary,
+  html body > header .header-actions .rc-launch{font-size:12px!important;padding:0 6px!important;gap:4px}
+  html body > header .header-actions .app-notes-body{left:0;right:auto;width:calc(200% + 8px)}
+}
+@media print{html body > header .header-actions .investment-mode-row,html body > header .header-actions #app-release-notes,html body > header .header-actions .rc-launch{display:none!important}}
+
+/* ── 다른 화면의 버튼 묶음: 같은 크기, 한 줄 글자, 좁으면 균일 격자 ── */
+html body .strategy-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--btn-gap)}
+html body .strategy-actions > button{box-sizing:border-box;width:100%!important;min-width:0;height:var(--btn-h);margin:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:auto}
+/* 거래 관리: 버튼만 있는 줄은 균일 격자 */
+html body #trade-console .tc-row:has(> button):not(:has(> label)){display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--btn-gap)}
+html body #trade-console .tc-row > button{box-sizing:border-box;flex:1 1 200px;width:auto!important;min-width:0;height:var(--btn-h);margin:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:auto}
+html body #trade-console .tc-row:has(> button):not(:has(> label)) > button{width:100%!important}
