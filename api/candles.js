@@ -23,7 +23,12 @@ export default async function handler(request, response) {
       const amount = Math.min(200, fetchTarget - rows.size);
       const query = new URLSearchParams({ market, count: String(amount) });
       if (to) query.set("to", to);
-      const upstream = await fetch(`https://api.upbit.com/v1/candles/${config.endpoint}?${query}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json", "User-Agent": "coin-signal-v1.16" } });
+      let upstream;
+      for (let attempt = 0; attempt < 4; attempt++) { // 업비트 공개 API 호출 제한(429)이면 잠시 쉬고 재시도
+        if (attempt) await new Promise((ok) => setTimeout(ok, 350 * attempt));
+        upstream = await fetch(`https://api.upbit.com/v1/candles/${config.endpoint}?${query}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json", "User-Agent": "coin-signal-v1.16" } });
+        if (upstream.status !== 429) break;
+      }
       if (!upstream.ok) throw new Error(`Upbit ${upstream.status}`);
       const page = await upstream.json();
       if (!Array.isArray(page) || !page.length) break;
