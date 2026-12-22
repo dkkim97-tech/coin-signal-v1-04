@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코인 시그널 V2.09 · 선물 연구 대시보드</title>
+<style>
+:root{--bg:#07130e;--card:#0d1f18;--line:#2e5a49;--mint:#72f2bd;--muted:#9fb8ad;--amber:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#d9eee4;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 12px 40px}
+.hub{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(114,242,189,.06);margin-bottom:14px}
+.hub b{color:var(--mint);font-size:12px;margin-right:4px}
+.hub a{flex:1 1 0;text-align:center;padding:8px;border-radius:10px;border:1px solid #3b6858;background:#10251d;color:#d9eee4;text-decoration:none;font-weight:800;font-size:13px}
+.hub a:hover{background:var(--mint);color:#06231a}
+h1{font-size:22px;margin:6px 0}.kicker{color:var(--mint);font-size:12px;font-weight:900;letter-spacing:.05em;margin:0}
+.lead{color:var(--muted);margin:4px 0 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+h2{font-size:16px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th,td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;word-break:keep-all}
+th:first-child,td:first-child{text-align:left}
+thead th{color:#b9d6c9;font-size:12px}
+.pos{color:var(--mint)}.neg{color:#ff8a8a}.hl td{background:rgba(114,242,189,.08);font-weight:800}
+.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px}
+.mini h3{margin:0 0 4px;font-size:13px}
+svg{width:100%;height:90px;display:block}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hub a{flex:1 1 100%}table{font-size:11px}th,td{padding:5px 2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="hub" aria-label="코인 시그널 통합 허브">
+    <b>통합 허브 · V2.09</b>
+    <a href="./#market-regime">① 현물 시그널</a>
+    <a href="futures-research.html" aria-current="page">② 선물 연구 대시보드</a>
+    <a href="./#unified-safety">③ 통합 자동매매 제어판</a>
+  </nav>
+  <p class="kicker">V2.09 · FUTURES RESEARCH · 선물매매 자동시그널-1 연구 통합</p>
+  <h1>선물 연구 대시보드</h1>
+  <p class="lead">비트겟 BTCUSDT 선물 연구(터틀 S1/S2 롱만·롱/숏 비교, BTC와 미국 10년물 금리·QQQ·금 상관관계, 1시간봉 레짐)와 업비트 현물 BTC·ETH 5년 백테스트 비교를 한 화면에서 봅니다. 연구·표시 전용이며 주문 기능은 없습니다.</p>
+  <p id="meta" class="muted">자료 불러오는 중…</p>
+
+  <section aria-label="터틀 S1/S2 비교">
+    <h2>1. 터틀 S1 / S2 — 롱만 vs 롱·숏 (비트겟 BTCUSDT, 일봉)</h2>
+    <table id="turtle"><thead><tr><th>시스템</th><th>구간</th><th>총수익</th><th>CAGR</th><th>MDD</th><th>샤프</th><th>승률</th><th>거래</th></tr></thead><tbody></tbody></table>
+    <p class="muted">전체 구간은 2022-02-01부터, OOS는 2023-07-03부터입니다. 비용·펀딩비 반영 연구 결과이며 미래 성과를 뜻하지 않습니다.</p>
+  </section>
+
+  <section aria-label="상관관계">
+    <h2>2. BTC × 미국 10년물 금리 · QQQ · 금(GLD) 상관관계</h2>
+    <table id="corr"><thead><tr><th>비교 자산</th><th>최근 30일</th><th>최근 90일</th><th>최근 1년</th><th>전체</th></tr></thead><tbody></tbody></table>
+    <div class="grid" id="corrcharts" style="margin-top:10px"></div>
+    <p class="muted" id="corrasof"></p>
+  </section>
+
+  <section aria-label="1시간봉 레짐">
+    <h2>3. 1시간봉 레짐 분포 (보조 참고)</h2>
+    <table id="regime"><thead><tr><th>구분</th><th>레짐</th><th>비중</th><th>평균 지속(h)</th><th>횟수</th><th>향후 24h 상승확률</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section aria-label="5년 백테스트 비교">
+    <h2>4. BTC · ETH 5년 백테스트 비교 요약 (업비트 현물)</h2>
+    <table id="five"><thead></thead><tbody></tbody></table>
+    <p class="muted" id="fivenote"></p>
+  </section>
+
+  <p class="muted">투자 판단의 최종 책임은 사용자 본인에게 있습니다. 본 내용은 정보 제공 목적이며 투자 권유가 아닙니다.</p>
+</div>
+<script>
+(function () {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const pct = (v, d = 1) => v == null ? '–' : (v * 100).toFixed(d) + '%';
+  const spct = (v) => v == null ? '–' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  const cls = (v) => v == null ? '' : v >= 0 ? 'pos' : 'neg';
+  const f2 = (v) => v == null ? '–' : Number(v).toFixed(2);
+  const tb = (id) => document.querySelector('#' + id + ' tbody');
+  function spark(series, color) {
+    if (!series || series.length < 2) return '';
+    const ys = series.map((p) => p[1]).filter((v) => v != null); const w = 300, h = 90;
+    const pts = series.map((p, i) => (i * w / (series.length - 1)).toFixed(1) + ',' + (h / 2 - (p[1] ?? 0) * (h / 2 - 6)).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="90일 롤링 상관 추이"><line x1="0" x2="' + w + '" y1="' + h / 2 + '" y2="' + h / 2 + '" stroke="#3b6858" stroke-dasharray="3 3"/><polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><div class="muted">' + esc(series[0][0]) + ' ~ ' + esc(series[series.length - 1][0]) + ' · 범위 ' + Math.min(...ys).toFixed(2) + ' ~ ' + Math.max(...ys).toFixed(2) + '</div>';
+  }
+  fetch('data/research/futures-research.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); }).then((d) => {
+    document.getElementById('meta').textContent = d.source + ' · 생성 ' + d.generatedAtKST + ' · 자료 ' + String(d.data['시작']).slice(0, 10) + ' ~ ' + String(d.data['끝']).slice(0, 10) + ' (' + d.data['일봉수'] + '일봉)';
+    const order = ['터틀S1(롱만)', '터틀S1(롱/숏)', '터틀S2(롱만)', '터틀S2(롱/숏)', 'EMA35(롱/현금)', '단순보유(현물)'];
+    const rows = d.metrics.filter((m) => order.includes(m['시스템'])).sort((a, b) => order.indexOf(a['시스템']) - order.indexOf(b['시스템']) || (a['구간'] === '전체' ? -1 : 1));
+    tb('turtle').innerHTML = rows.map((m) => '<tr' + (m['시스템'] === '터틀S1(롱만)' ? ' class="hl"' : '') + '><td>' + esc(m['시스템']) + '</td><td>' + esc(m['구간']) + '</td><td class="' + cls(m['총수익']) + '">' + spct(m['총수익']) + '</td><td>' + spct(m['CAGR']) + '</td><td>' + pct(m['MDD']) + '</td><td>' + f2(m['샤프']) + '</td><td>' + pct(m['승률']) + '</td><td>' + esc(m['거래수']) + '</td></tr>').join('');
+    const names = { QQQ: 'QQQ (나스닥100)', GLD: '금 (GLD)', DGS10: '미국 10년물 금리', DFF: '미국 기준금리(참고)' };
+    tb('corr').innerHTML = ['QQQ', 'DGS10', 'GLD', 'DFF'].filter((k) => d.correlation[k]).map((k) => { const c = d.correlation[k]; return '<tr><td>' + names[k] + '</td><td>' + f2(c['현재30일']) + '</td><td>' + f2(c['현재90일']) + '</td><td>' + f2(c['최근1년']) + '</td><td>' + f2(c['전체']) + '</td></tr>'; }).join('');
+    const colors = { QQQ: '#72f2bd', DGS10: '#ffc857', GLD: '#a9b6ff' };
+    document.getElementById('corrcharts').innerHTML = ['QQQ', 'DGS10', 'GLD'].map((k) => '<div class="mini"><h3>' + names[k] + ' · 90일 롤링</h3>' + spark(d.corrSeries[k + '_90'], colors[k]) + '</div>').join('');
+    document.getElementById('corrasof').textContent = '상관 기준일 ' + d.corrAsOf + ' · 일간 변화율 기준 상관계수(-1 ~ +1)';
+    const kindName = { regime: '추세', vol: '변동성', event: '이벤트' };
+    tb('regime').innerHTML = d.regime1h.map((r) => '<tr><td>' + esc(kindName[r['구분']] || r['구분']) + '</td><td>' + esc(r['레짐']) + '</td><td>' + pct(r['비중']) + '</td><td>' + (r['평균지속시간h'] == null ? '–' : Number(r['평균지속시간h']).toFixed(1)) + '</td><td>' + esc(r['횟수']) + '</td><td>' + pct(r['향후24h상승확률']) + '</td></tr>').join('');
+    const fy = d.fiveYear;
+    document.querySelector('#five thead').innerHTML = '<tr>' + fy.header.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr>';
+    tb('five').innerHTML = fy.rows.map((r) => '<tr' + (/단순 보유|국면연동/.test(r[0]) ? ' class="hl"' : '') + '>' + r.map((c, i) => '<td' + (i === 1 || i === 2 ? ' class="' + (/^-/.test(c) ? 'neg' : 'pos') + '"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('');
+    document.getElementById('fivenote').textContent = '평가 기간 ' + fy.window + ' · ' + fy.note + ' · 단순 보유 상단 고정, 나머지 수익률 높은 순';
+  }).catch((e) => { document.getElementById('meta').textContent = '연구 자료를 불러오지 못했습니다: ' + e.message; });
+})();
+</script>
+</body>
+</html>

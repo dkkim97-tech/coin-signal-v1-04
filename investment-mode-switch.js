@@ -1,4 +1,4 @@
-window.COIN_SIGNAL_VERSION = '2.08.1';
+window.COIN_SIGNAL_VERSION = '2.09.0';
 (function () {
   const path = decodeURIComponent(window.location.pathname || "");
   const params = new URLSearchParams(window.location.search);

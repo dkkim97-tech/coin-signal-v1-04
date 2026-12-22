@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>마이웨이 75 · 코인 시그널 앱 V2.08.1</title>
+  <title>마이웨이 75 · 코인 시그널 앱 V2.09.0</title>
   <style>:root { color-scheme: dark; --bg:#090c0c; --panel:#111716; --line:#26302e; --text:#eff7f4; --muted:#91a19d; --mint:#72f2bd; --amber:#f2c572; --danger:#ff776f; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:Inter,"Pretendard","Noto Sans KR",system-ui,sans-serif; background:radial-gradient(circle at 75% 0,#143126 0,transparent 33%),var(--bg); color:var(--text); }
@@ -136,6 +136,13 @@ footer { padding:20px 0 50px; color:var(--muted); font-size:12px; }
       <p class="rg-lead">확정 일봉 종가로 ADX·EMA 정렬·일목 구름·볼린저 폭·MACD 0선 교차 5개 항목을 점수(0~5)로 매깁니다. 4~5점 추세장, 2~3점 전환 구간, 0~1점 박스권이며 같은 국면이 2일 연속일 때만 바꿉니다. 배지를 누르면 항목별 값이 보입니다. 참고용 판정이며 주문과 연결되지 않습니다.</p>
       <div class="rg-legend"><span><i class="rg-trend"></i>추세장</span><span><i class="rg-transition"></i>전환 구간</span><span><i class="rg-range"></i>박스권</span><span><i class="rg-nodata"></i>데이터 부족</span><span>흐린 칸·점선 배지 = 미확정</span><span class="rg-status" data-regime-status>국면 계산 준비 중…</span></div>
       <div class="rg-grid" data-regime-grid></div>
+    </section>
+    <section id="regime-advisor-a" class="panel ra-panel" aria-label="국면 연동 개선안 A 비교">
+      <p class="eyebrow">V2.09 · REGIME-LINKED ADVISOR A</p>
+      <h2>국면 연동(개선안 A) — 기존 MACD 2 V2.07 신호와 나란히 비교</h2>
+      <p class="ra-lead">기존 MACD 2 V2.07 목표 비중은 그대로 두고, 시장 국면 판정 결과에 따라 권장 비중만 따로 계산해 모의로 보여 줍니다. 추세장(확정 4~5점)은 원래 비중 100%, 전환 구간(2~3점)·미확정은 50%, 박스권(0~1점)은 신규 진입 보류(이미 보유 중이면 기존 규칙 유지)입니다. 주문에는 연결되지 않습니다.</p>
+      <div class="ra-scroll"><table class="ra-table"><thead><tr><th>종목</th><th>국면</th><th>국면 규칙</th><th>기존 MACD 2 V2.07</th><th>개선안 A</th><th>A 모의 신호</th></tr></thead><tbody data-ra-body></tbody></table></div>
+      <p class="ra-status" data-ra-status></p>
     </section>
     <section class="table-card live-results">
       <div class="chart-heading">
@@ -75754,5 +75761,9 @@ function nearestPoint(points, timestamp) {
 <script src="/indicator-validation-hold.js?v=2.08.2"></script>
 <script src="/indicator-validation-panel.js?v=2.08.2"></script>
 <script type="module" src="/regime/regime-panel.mjs?v=2.08"></script>
+<section id="unified-safety" aria-label="통합 자동매매 제어판"></section>
+<script src="/hub/hub-nav.js?v=2.09"></script>
+<script type="module" src="/regime/regime-advisor-panel.mjs?v=2.09"></script>
+<script type="module" src="/trading/unified-safety-panel.mjs?v=2.09"></script>
 </body>
 </html>
